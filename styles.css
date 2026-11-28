@@ -778,6 +778,15 @@ body {
     transition: transform 0.2s ease;
   }
 }
+  .wv-modal-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    transition: transform 0.2s ease;
+  }
+}
 
 .wv-modal-cerrar {
   position: sticky;
