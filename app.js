@@ -171,6 +171,8 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
   }
   
 const WV_UNA_HORA_MS = 60 * 60 * 1000;
+
+  
   const WV_CLAVE_ACTIVIDAD = `whatsvend_last_activity_${slug}`;
 
   function wvGuardarActividad() {
@@ -237,6 +239,82 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
   ['click', 'touchstart', 'keydown', 'scroll'].forEach((ev) => {
     document.addEventListener(ev, wvGuardarActividad, { passive: true });
   });
+
+  const WV_VEINTICUATRO_HORAS_MS = 24 * 60 * 60 * 1000;
+  let wvPendientePreguntarCarritoAlMenu = false;
+
+  function abrirModalConfirmarCarrito24h() {
+    modalDialog.classList.remove('is-ver-mas');
+    modalBackdrop.classList.remove('is-ver-mas-backdrop');
+    modalBackdrop.classList.add('is-open');
+    modalBackdrop.setAttribute('aria-hidden', 'false');
+    wvRegistrarModalHistorial();
+
+    modalDialog.innerHTML = `
+      <button type="button" class="wv-modal-cerrar" id="wv-cerrar-confirm-carrito" aria-label="Cerrar">&times;</button>
+      <div class="wv-confirm-carrito-box">
+        <div class="wv-confirm-carrito-iconos" aria-hidden="true">
+          <span>🤔</span>
+          <span>🛒</span>
+        </div>
+        <p class="wv-confirm-carrito-texto">
+          Parece que en tu última visita dejaste productos en el carrito. ¿Quieres conservarlos?
+        </p>
+        <div class="wv-confirm-carrito-acciones">
+          <button type="button" id="wv-btn-conservar-carro" class="wv-btn-conservar-carrito">
+            Conservar
+          </button>
+          <button type="button" id="wv-btn-vaciar-carro" class="wv-btn-vaciar-carrito">
+            No, vaciar carro
+          </button>
+        </div>
+      </div>
+    `;
+
+    document
+      .getElementById('wv-cerrar-confirm-carrito')
+      .addEventListener('click', cerrarModal);
+
+    document
+      .getElementById('wv-btn-conservar-carro')
+      .addEventListener('click', () => {
+        carrito.guardarEnStorage();
+        cerrarModal();
+      });
+
+    document
+      .getElementById('wv-btn-vaciar-carro')
+      .addEventListener('click', () => {
+        carrito.vaciar();
+        cerrarModal();
+        render();
+      });
+  }
+
+  function wvEvaluarEstadoCarrito24h(entrarDirectoAlMenu = false) {
+    if (!carrito || carrito.estado.items.length === 0) {
+      wvPendientePreguntarCarritoAlMenu = false;
+      return;
+    }
+
+    const edadMs = carrito.obtenerEdadCarritoMs();
+    if (edadMs >= WV_VEINTICUATRO_HORAS_MS) {
+      carrito.vaciar();
+      wvPendientePreguntarCarritoAlMenu = false;
+      return;
+    }
+
+    // Menos de 24 horas: si ya estamos en el menú principal, mostramos el aviso;
+    // si estamos en portada, lo dejamos pendiente hasta entrar al menú.
+    if (vistaActual === 'catalogo' || entrarDirectoAlMenu) {
+      wvPendientePreguntarCarritoAlMenu = false;
+      setTimeout(() => {
+        abrirModalConfirmarCarrito24h();
+      }, 80);
+    } else {
+      wvPendientePreguntarCarritoAlMenu = true;
+    }
+  }
   
   function cerrarModal() {
     modalBackdrop.classList.remove('is-open', 'is-ver-mas-backdrop');
@@ -961,10 +1039,16 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
     const accionEl = e.target.closest('[data-accion]');
     if (accionEl) {
       const accion = accionEl.getAttribute('data-accion');
-      if (accion === 'ir-catalogo') {
+     if (accion === 'ir-catalogo') {
         vistaActual = 'catalogo';
         render();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (wvPendientePreguntarCarritoAlMenu && carrito.estado.items.length > 0) {
+          wvPendientePreguntarCarritoAlMenu = false;
+          setTimeout(() => {
+            abrirModalConfirmarCarrito24h();
+          }, 120);
+        }
         return;
       }
       if (accion === 'abrir-carrito') {
@@ -1066,6 +1150,7 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
     }
   });
 wvRevisarInactividadAlIniciar();
+  wvEvaluarEstadoCarrito24h(false);
   render();
   wvAplicarHashInicial();
 })();
