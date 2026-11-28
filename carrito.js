@@ -31,7 +31,7 @@ class GestorCarrito {
     this.cargarDesdeUrlSiExiste();
   }
 
-  cargarDesdeStorage() {
+ cargarDesdeStorage() {
     try {
       const guardado = localStorage.getItem(this.storageKey);
       if (guardado) {
@@ -43,11 +43,27 @@ class GestorCarrito {
     }
   }
 
-  guardarEnStorage() {
+ guardarEnStorage() {
     try {
-      localStorage.setItem(this.storageKey, JSON.stringify(this.estado));
+      const payload = {
+        ...this.estado,
+        actualizadoEn: this.estado.items.length > 0 ? Date.now() : 0
+      };
+      localStorage.setItem(this.storageKey, JSON.stringify(payload));
     } catch (_) {
       // Ignorar errores de almacenamiento privado
+    }
+  }
+
+  obtenerEdadCarritoMs() {
+    try {
+      const guardado = localStorage.getItem(this.storageKey);
+      if (!guardado || this.estado.items.length === 0) return 0;
+      const parsed = JSON.parse(guardado);
+      if (!parsed.actualizadoEn) return 0;
+      return Math.max(0, Date.now() - Number(parsed.actualizadoEn));
+    } catch (_) {
+      return 0;
     }
   }
 
