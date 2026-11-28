@@ -109,12 +109,75 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
   // --------------------------------------------------------------------------
   // GESTIÓN DE MODALES
   // --------------------------------------------------------------------------
+  let wvHistorialModalActivo = false;
+  let wvCerrandoPorHistorial = false;
+
+  function wvRegistrarModalHistorial() {
+    if (!wvHistorialModalActivo) {
+      history.pushState({ wvModal: true }, '');
+      wvHistorialModalActivo = true;
+    }
+  }
+
+  function wvLimpiarHistorialAlCerrar() {
+    if (wvCerrandoPorHistorial) {
+      wvCerrandoPorHistorial = false;
+      wvHistorialModalActivo = false;
+      return;
+    }
+    if (wvHistorialModalActivo) {
+      wvHistorialModalActivo = false;
+      if (history.state && history.state.wvModal) {
+        history.back();
+      }
+    }
+  }
+
+  window.addEventListener('popstate', () => {
+    if (modalBackdrop.classList.contains('is-open')) {
+      wvCerrandoPorHistorial = true;
+      cerrarModal();
+    }
+  });
+
+  function wvAplicarHashInicial() {
+    const hash = decodeURIComponent(window.location.hash || '');
+    if (!hash) return;
+
+    if (hash.startsWith('#producto-')) {
+      const idProd = hash.replace('#producto-', '').trim();
+      const existe = (datos.productos || []).some(
+        (p) => String(p.id) === idProd
+      );
+      if (existe) {
+        vistaActual = 'catalogo';
+        render();
+        setTimeout(() => {
+          abrirModalProducto(idProd);
+        }, 60);
+      }
+      return;
+    }
+
+    const objetivo =
+      document.querySelector(hash) || document.getElementById(hash.slice(1));
+    if (objetivo) {
+      vistaActual = 'catalogo';
+      render();
+      setTimeout(() => {
+        objetivo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+  }
+  
+  
   function cerrarModal() {
     modalBackdrop.classList.remove('is-open', 'is-ver-mas-backdrop');
     modalBackdrop.setAttribute('aria-hidden', 'true');
     modalDialog.classList.remove('is-ver-mas');
     modalDialog.style.transform = '';
     modalDialog.innerHTML = '';
+    wvLimpiarHistorialAlCerrar();
   }
 
   // Cerrar al hacer clic en el fondo oscuro (costados en PC o fuera de la tarjeta)
@@ -153,6 +216,8 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     modalBackdrop.classList.remove('is-ver-mas-backdrop');
     modalBackdrop.classList.add('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
+    wvRegistrarModalHistorial();
+ history.replaceState(null, '', `#producto-${prod.id}`);
 
     function calcularPrecioUnitario() {
       let sumaExtras = 0;
@@ -366,6 +431,8 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     modalDialog.classList.add('is-ver-mas');
     modalBackdrop.classList.add('is-open', 'is-ver-mas-backdrop');
     modalBackdrop.setAttribute('aria-hidden', 'false');
+    wvRegistrarModalHistorial();
+ history.replaceState(null, '', `#producto-${prod.id}`);
 
     function pintarListaVerMas() {
       const lote = productosCat.slice(0, cargados);
@@ -484,6 +551,8 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     modalBackdrop.classList.remove('is-ver-mas-backdrop');
     modalBackdrop.classList.add('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
+    wvRegistrarModalHistorial();
+ history.replaceState(null, '', `#producto-${prod.id}`);
 
     function dibujarCarrito() {
       const itemsHtml =
@@ -780,6 +849,8 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     modalBackdrop.classList.remove('is-ver-mas-backdrop');
     modalBackdrop.classList.add('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
+    wvRegistrarModalHistorial();
+ history.replaceState(null, '', `#producto-${prod.id}`);
 
     modalDialog.innerHTML = `
       <button type="button" class="wv-modal-cerrar" id="wv-cerrar-wv-info" aria-label="Cerrar">&times;</button>
@@ -848,6 +919,7 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     if (catBtn) {
       const idSec = catBtn.getAttribute('data-ir-seccion');
       categoriaActiva = idSec;
+      history.replaceState(null, '', `#sec-${idSec}`);
       const destino = document.getElementById(`sec-${idSec}`);
       if (destino) {
         destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -928,4 +1000,5 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
   });
 
   render();
+  wvAplicarHashInicial();
 })();
