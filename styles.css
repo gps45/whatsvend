@@ -809,20 +809,33 @@ body {
   }
 }
 
+/* Botón X circular y un poco transparente (PC y celular) */
 .wv-modal-cerrar {
   position: sticky;
-  top: 0;
-  float: right;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  border: 1px solid var(--wv-borde);
-  background: #ffffff;
+  top: 10px;
+  float: left;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(17, 24, 39, 0.15);
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(6px);
   color: var(--wv-texto);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  z-index: 5;
+  z-index: 10;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.wv-modal-cerrar:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: scale(1.05);
 }
 
 .wv-grupo-extras {
