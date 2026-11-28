@@ -589,20 +589,7 @@ const btnCompartirProd = document.getElementById('wv-btn-compartir-producto');
       }
       
 
-          const labelEl = document.getElementById('wv-texto-compartir-prod');
-          try {
-            await navigator.clipboard.writeText(enlaceFinal);
-          } catch (_) {
-            prompt('Copia este enlace del producto:', enlaceFinal);
-          }
-          if (labelEl) {
-            labelEl.textContent = '¡Enlace copiado!';
-            setTimeout(() => {
-              if (labelEl) labelEl.textContent = '🔗 Compartir';
-            }, 1800);
-          }
-        });
-      }
+      
 
       
       document.getElementById('wv-cant-menos').addEventListener('click', () => {
