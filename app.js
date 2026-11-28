@@ -509,10 +509,29 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
       document
         .getElementById('wv-btn-cerrar-modal')
         .addEventListener('click', cerrarModal);
+      
 const btnCompartirProd = document.getElementById('wv-btn-compartir-producto');
       if (btnCompartirProd) {
         btnCompartirProd.addEventListener('click', async () => {
+          const notaActual = (document.getElementById('wv-nota-producto')?.value || '').trim();
+          const extrasMarcados = Array.from(seleccionIds);
+          const tieneConfigPersonalizada =
+            cantidad > 1 || extrasMarcados.length > 0 || notaActual.length > 0;
+
           const urlProducto = new URL(window.location.href);
+          urlProducto.searchParams.delete('prodCfg');
+
+          if (tieneConfigPersonalizada) {
+            const cfgObj = {
+              p: prod.id,
+              c: cantidad,
+              e: extrasMarcados,
+              n: notaActual
+            };
+            const codificado = btoa(unescape(encodeURIComponent(JSON.stringify(cfgObj))));
+            urlProducto.searchParams.set('prodCfg', codificado);
+          }
+
           urlProducto.hash = `#producto-${prod.id}`;
           const enlaceFinal = urlProducto.toString();
 
@@ -528,6 +547,22 @@ const btnCompartirProd = document.getElementById('wv-btn-compartir-producto');
               if (err && err.name === 'AbortError') return;
             }
           }
+
+          const labelEl = document.getElementById('wv-texto-compartir-prod');
+          try {
+            await navigator.clipboard.writeText(enlaceFinal);
+          } catch (_) {
+            prompt('Copia este enlace del producto:', enlaceFinal);
+          }
+          if (labelEl) {
+            labelEl.textContent = '¡Enlace copiado!';
+            setTimeout(() => {
+              if (labelEl) labelEl.textContent = '🔗 Compartir';
+            }, 1800);
+          }
+        });
+      }
+      
 
           const labelEl = document.getElementById('wv-texto-compartir-prod');
           try {
