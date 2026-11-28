@@ -27,8 +27,8 @@ class GestorCarrito {
       porcentajePropina: 0,
       notaPedido: ''
     };
-    this.cargarDesdeStorage();
-    this.cargarDesdeUrlSiExiste();
+ this.cargarDesdeStorage();
+this.estadoEnlaceCompartido = this.cargarDesdeUrlSiExiste();
   }
 
  cargarDesdeStorage() {
@@ -67,44 +67,92 @@ class GestorCarrito {
     }
   }
 
-  /**
-   * Si alguien abre un enlace compartido (?pedido=...), decodifica e importa
-   * los productos del carrito.
+/**
+   * Si alguien abre un enlace compartido (?pedido=...), valida si tiene menos
+   * de 24 horas y decodifica todos los datos del carrito (items, opciones,
+   * entrega, datos, GPS y propina).
+   * Devuelve: 'valido' | 'expirado' | 'invalido' | null
    */
   cargarDesdeUrlSiExiste() {
     try {
       const params = new URLSearchParams(window.location.search);
       const codificado = params.get('pedido');
-      if (!codificado) return;
+      if (!codificado) return null;
 
       const jsonStr = decodeURIComponent(escape(atob(codificado)));
       const datosCompartidos = JSON.parse(jsonStr);
-      if (Array.isArray(datosCompartidos.items) && datosCompartidos.items.length > 0) {
-        this.estado.items = datosCompartidos.items;
-        if (datosCompartidos.modoEntrega) {
-          this.estado.modoEntrega = datosCompartidos.modoEntrega;
-        }
-        if (typeof datosCompartidos.porcentajePropina === 'number') {
-          this.estado.porcentajePropina = datosCompartidos.porcentajePropina;
-        }
-        this.guardarEnStorage();
+
+      if (!Array.isArray(datosCompartidos.items) || datosCompartidos.items.length === 0) {
+        return 'invalido';
       }
+
+      const veinticuatroHorasMs = 24 * 60 * 60 * 1000;
+      const creadoEn = Number(datosCompartidos.creadoEn || 0);
+      if (!creadoEn || Date.now() - creadoEn >= veinticuatroHorasMs) {
+        return 'expirado';
+      }
+
+      this.estado.items = datosCompartidos.items;
+      if (datosCompartidos.modoEntrega) {
+        this.estado.modoEntrega = datosCompartidos.modoEntrega;
+      }
+      if (typeof datosCompartidos.clienteNombre === 'string') {
+        this.estado.clienteNombre = datosCompartidos.clienteNombre;
+      }
+      if (typeof datosCompartidos.clienteTelefono === 'string') {
+        this.estado.clienteTelefono = datosCompartidos.clienteTelefono;
+      }
+      if (typeof datosCompartidos.direccion === 'string') {
+        this.estado.direccion = datosCompartidos.direccion;
+      }
+      if (
+        datosCompartidos.gpsCoords &&
+        typeof datosCompartidos.gpsCoords.lat === 'number' &&
+        typeof datosCompartidos.gpsCoords.lng === 'number'
+      ) {
+        this.estado.gpsCoords = {
+          lat: datosCompartidos.gpsCoords.lat,
+          lng: datosCompartidos.gpsCoords.lng
+        };
+      }
+      if (typeof datosCompartidos.mesaNumero === 'string') {
+        this.estado.mesaNumero = datosCompartidos.mesaNumero;
+      }
+      if (typeof datosCompartidos.porcentajePropina === 'number') {
+        this.estado.porcentajePropina = datosCompartidos.porcentajePropina;
+      }
+      if (typeof datosCompartidos.notaPedido === 'string') {
+        this.estado.notaPedido = datosCompartidos.notaPedido;
+      }
+
+      this.guardarEnStorage();
+      return 'valido';
     } catch (err) {
       console.warn('Enlace de pedido no válido:', err);
+      return 'invalido';
     }
   }
 
   generarEnlaceCompartible() {
     const payload = {
+      creadoEn: Date.now(),
       items: this.estado.items,
       modoEntrega: this.estado.modoEntrega,
-      porcentajePropina: this.estado.porcentajePropina
+      clienteNombre: this.estado.clienteNombre,
+      clienteTelefono: this.estado.clienteTelefono,
+      direccion: this.estado.direccion,
+      gpsCoords: this.estado.gpsCoords,
+      mesaNumero: this.estado.mesaNumero,
+      porcentajePropina: this.estado.porcentajePropina,
+      notaPedido: this.estado.notaPedido
     };
     const base64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     const url = new URL(window.location.href);
     url.searchParams.set('pedido', base64);
     return url.toString();
   }
+
+  
 
   agregarItem(producto, cantidad = 1, extrasSeleccionados = [], nota = '') {
     const precioExtras = extrasSeleccionados.reduce(
