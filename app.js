@@ -382,6 +382,30 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
     const seleccionIds = new Set();
     let cantidad = 1;
 
+let notaInicialCompartida = '';
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawCfg = params.get('prodCfg');
+      if (rawCfg) {
+        const parsedCfg = JSON.parse(decodeURIComponent(escape(atob(rawCfg))));
+        if (parsedCfg && String(parsedCfg.p) === String(prod.id)) {
+          if (Number(parsedCfg.c) >= 1) {
+            cantidad = Math.floor(Number(parsedCfg.c));
+          }
+          if (Array.isArray(parsedCfg.e)) {
+            const idsValidos = new Set(extrasProd.map((x) => x.id));
+            parsedCfg.e.forEach((idEx) => {
+              if (idsValidos.has(idEx)) seleccionIds.add(idEx);
+            });
+          }
+          if (typeof parsedCfg.n === 'string') {
+            notaInicialCompartida = parsedCfg.n;
+          }
+        }
+      }
+    } catch (_) {}
+
+    
     modalDialog.classList.remove('is-ver-mas');
     modalBackdrop.classList.remove('is-ver-mas-backdrop');
     modalBackdrop.classList.add('is-open');
@@ -475,6 +499,7 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
                    class="wv-buscador-input"
                    style="border-radius:10px;"
                    placeholder="Ej. Sin cebolla, bien cocido..."
+                   value="${escaparHtml(notaInicialCompartida)}"
                  />
                </div>`
             : ''
