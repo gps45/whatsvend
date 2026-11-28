@@ -984,3 +984,58 @@ body {
   object-fit: contain;
   display: inline-block;
 }
+
+/* Modal de confirmación de carrito (24h) */
+.wv-confirm-carrito-box {
+  text-align: center;
+  padding: 14px 6px 4px;
+}
+
+.wv-confirm-carrito-iconos {
+  font-size: 2.2rem;
+  line-height: 1.1;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.wv-confirm-carrito-texto {
+  margin: 0 0 22px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--wv-texto);
+  line-height: 1.45;
+}
+
+.wv-confirm-carrito-acciones {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.wv-btn-conservar-carrito {
+  background: #1f2937;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.wv-btn-vaciar-carrito {
+  background: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
