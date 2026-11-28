@@ -170,6 +170,73 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     }
   }
   
+const WV_UNA_HORA_MS = 60 * 60 * 1000;
+  const WV_CLAVE_ACTIVIDAD = `whatsvend_last_activity_${slug}`;
+
+  function wvGuardarActividad() {
+    try {
+      localStorage.setItem(WV_CLAVE_ACTIVIDAD, String(Date.now()));
+    } catch (_) {}
+  }
+
+  function wvLeerUltimaActividad() {
+    try {
+      const val = localStorage.getItem(WV_CLAVE_ACTIVIDAD);
+      return val ? Number(val) : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function wvLlevarAPortadaLimpia() {
+    const urlLimpia = `${window.location.pathname}${window.location.search}`;
+    if (window.location.hash) {
+      history.replaceState(null, '', urlLimpia);
+    }
+    vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
+    filtroBusqueda = '';
+    categoriaActiva = '';
+  }
+
+  function wvEsEnlaceDirectoInicial() {
+    const hash = decodeURIComponent(window.location.hash || '');
+    const params = new URLSearchParams(window.location.search);
+    return (
+      hash.startsWith('#producto-') ||
+      hash.startsWith('#sec-') ||
+      Boolean(params.get('pedido'))
+    );
+  }
+
+  function wvRevisarInactividadAlIniciar() {
+    const ultima = wvLeerUltimaActividad();
+    const pasoUnaHora = ultima > 0 && Date.now() - ultima >= WV_UNA_HORA_MS;
+
+    if (pasoUnaHora && !wvEsEnlaceDirectoInicial()) {
+      wvLlevarAPortadaLimpia();
+    }
+    wvGuardarActividad();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      const ultima = wvLeerUltimaActividad();
+      const pasoUnaHora = ultima > 0 && Date.now() - ultima >= WV_UNA_HORA_MS;
+      wvGuardarActividad();
+
+      if (pasoUnaHora) {
+        const urlLimpia = `${window.location.pathname}${window.location.search}`;
+        if (window.location.hash) {
+          history.replaceState(null, '', urlLimpia);
+        }
+        window.location.replace(urlLimpia);
+      }
+    }
+  });
+
+  ['click', 'touchstart', 'keydown', 'scroll'].forEach((ev) => {
+    document.addEventListener(ev, wvGuardarActividad, { passive: true });
+  });
   
   function cerrarModal() {
     modalBackdrop.classList.remove('is-open', 'is-ver-mas-backdrop');
@@ -432,7 +499,7 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     modalBackdrop.classList.add('is-open', 'is-ver-mas-backdrop');
     modalBackdrop.setAttribute('aria-hidden', 'false');
     wvRegistrarModalHistorial();
- history.replaceState(null, '', `#producto-${prod.id}`);
+
 
     function pintarListaVerMas() {
       const lote = productosCat.slice(0, cargados);
@@ -552,7 +619,7 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     modalBackdrop.classList.add('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
     wvRegistrarModalHistorial();
- history.replaceState(null, '', `#producto-${prod.id}`);
+
 
     function dibujarCarrito() {
       const itemsHtml =
@@ -850,7 +917,7 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     modalBackdrop.classList.add('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
     wvRegistrarModalHistorial();
- history.replaceState(null, '', `#producto-${prod.id}`);
+ 
 
     modalDialog.innerHTML = `
       <button type="button" class="wv-modal-cerrar" id="wv-cerrar-wv-info" aria-label="Cerrar">&times;</button>
@@ -998,7 +1065,7 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
       }
     }
   });
-
+wvRevisarInactividadAlIniciar();
   render();
   wvAplicarHashInicial();
 })();
