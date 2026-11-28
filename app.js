@@ -480,14 +480,20 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
             : ''
         }
 
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-top:16px; gap:12px;">
-          <div style="display:inline-flex; align-items:center; gap:10px; border:1px solid var(--wv-borde); border-radius:12px; padding:6px 10px;">
-            <button type="button" id="wv-cant-menos" style="border:none; background:none; font-size:1.2rem; font-weight:700; cursor:pointer;">-</button>
-            <strong id="wv-cant-valor">${cantidad}</strong>
-            <button type="button" id="wv-cant-mas" style="border:none; background:none; font-size:1.2rem; font-weight:700; cursor:pointer;">+</button>
+        <div class="wv-prod-acciones-wrap">
+          <div class="wv-prod-fila-superior">
+            <button type="button" id="wv-btn-compartir-producto" class="wv-btn-compartir-prod">
+              <span id="wv-texto-compartir-prod">🔗 Compartir</span>
+            </button>
+
+            <div class="wv-cant-control-box">
+              <button type="button" id="wv-cant-menos" class="wv-cant-btn" aria-label="Restar cantidad">-</button>
+              <strong id="wv-cant-valor">${cantidad}</strong>
+              <button type="button" id="wv-cant-mas" class="wv-cant-btn" aria-label="Sumar cantidad">+</button>
+            </div>
           </div>
 
-          <button type="button" id="wv-btn-confirmar-producto" class="wv-btn-primario" style="flex:1;">
+          <button type="button" id="wv-btn-confirmar-producto" class="wv-btn-primario wv-btn-agregar-full">
             <span>${escaparHtml(textoBotonAgregar)}</span>
             <span>${moneda}${totalModal}</span>
           </button>
@@ -503,7 +509,42 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
       document
         .getElementById('wv-btn-cerrar-modal')
         .addEventListener('click', cerrarModal);
+const btnCompartirProd = document.getElementById('wv-btn-compartir-producto');
+      if (btnCompartirProd) {
+        btnCompartirProd.addEventListener('click', async () => {
+          const urlProducto = new URL(window.location.href);
+          urlProducto.hash = `#producto-${prod.id}`;
+          const enlaceFinal = urlProducto.toString();
 
+          if (navigator.share) {
+            try {
+              await navigator.share({
+                title: prod.nombre,
+                text: `Mira ${prod.nombre} en ${datos.config.nombre_negocio || 'la tienda'}:`,
+                url: enlaceFinal
+              });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+
+          const labelEl = document.getElementById('wv-texto-compartir-prod');
+          try {
+            await navigator.clipboard.writeText(enlaceFinal);
+          } catch (_) {
+            prompt('Copia este enlace del producto:', enlaceFinal);
+          }
+          if (labelEl) {
+            labelEl.textContent = '¡Enlace copiado!';
+            setTimeout(() => {
+              if (labelEl) labelEl.textContent = '🔗 Compartir';
+            }, 1800);
+          }
+        });
+      }
+
+      
       document.getElementById('wv-cant-menos').addEventListener('click', () => {
         if (cantidad > 1) {
           cantidad--;
