@@ -315,6 +315,31 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
       wvPendientePreguntarCarritoAlMenu = true;
     }
   }
+
+
+  let wvAbrirCarritoDesdeEnlaceCompartido = false;
+  let wvAvisoEnlaceExpiradoPendiente = false;
+
+  function wvProcesarEnlaceCompartidoAlIniciar() {
+    const estadoEnlace = carrito.estadoEnlaceCompartido;
+    if (!estadoEnlace) return;
+
+    if (estadoEnlace === 'valido') {
+      vistaActual = 'catalogo';
+      wvPendientePreguntarCarritoAlMenu = false;
+      wvAbrirCarritoDesdeEnlaceCompartido = true;
+      return;
+    }
+
+    if (estadoEnlace === 'expirado') {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('pedido');
+        history.replaceState(null, '', url.toString());
+      } catch (_) {}
+      wvAvisoEnlaceExpiradoPendiente = true;
+    }
+  }
   
   function cerrarModal() {
     modalBackdrop.classList.remove('is-open', 'is-ver-mas-backdrop');
@@ -1150,7 +1175,21 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
     }
   });
 wvRevisarInactividadAlIniciar();
-  wvEvaluarEstadoCarrito24h(false);
+  wvProcesarEnlaceCompartidoAlIniciar();
+  if (!wvAbrirCarritoDesdeEnlaceCompartido) {
+    wvEvaluarEstadoCarrito24h(false);
+  }
   render();
   wvAplicarHashInicial();
+
+  if (wvAbrirCarritoDesdeEnlaceCompartido) {
+    setTimeout(() => {
+      abrirModalCarrito();
+    }, 120);
+  } else if (wvAvisoEnlaceExpiradoPendiente) {
+    setTimeout(() => {
+      alert('Este enlace compartido del carrito ya venció (válido por 24 horas).');
+    }, 150);
+  }
+
 })();
