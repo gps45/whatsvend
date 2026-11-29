@@ -548,17 +548,26 @@ function renderizarCatalogo(datos, carrito, filtroBusqueda = '', categoriaActiva
   `;
 
   // Fila 4: Banner principal PC / Móvil
-  const bannerPc = config.banner_inicio_pc || config.banner_inicio_movil;
-  const bannerMovil = config.banner_inicio_movil || config.banner_inicio_pc;
-  const bannerHtml =
-    esSi(config.banner_inicio_activo, false) && (bannerPc || bannerMovil)
-      ? `
+const bannerActivo = esSi(config.banner_inicio_activo, false);
+  const enlaceBannerPc = (config.banner_inicio_pc || '').trim();
+  const enlaceBannerMovil = (config.banner_inicio_movil || '').trim();
+
+  const bannerHtml = bannerActivo
+    ? `
       <div class="wv-banner-principal">
-        ${bannerPc ? `<img class="wv-img-solo-pc" src="${escaparHtml(bannerPc)}" alt="Banner principal" />` : ''}
-        ${bannerMovil ? `<img class="wv-img-solo-movil" src="${escaparHtml(bannerMovil)}" alt="Banner principal" />` : ''}
+        ${
+          enlaceBannerPc
+            ? `<img class="wv-img-solo-pc" src="${escaparHtml(enlaceBannerPc)}" alt="" onerror="this.style.display='none';" />`
+            : ''
+        }
+        ${
+          enlaceBannerMovil
+            ? `<img class="wv-img-solo-movil" src="${escaparHtml(enlaceBannerMovil)}" alt="" onerror="this.style.display='none';" />`
+            : ''
+        }
       </div>
     `
-      : '';
+    : '';
 
   // Fila 5: Barra de estado (Abierto/Cerrado + texto a la derecha)
   const abierto = estaAbiertoSegunHorario(config);
