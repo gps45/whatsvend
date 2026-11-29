@@ -1109,3 +1109,44 @@ body {
 .wv-btn-agregar-full {
   width: 100%;
 }
+
+/* Barra superior: carrito siempre a la derecha y logo con prioridad */
+.wv-carrito-btn-siempre {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--wv-superficie);
+  border: 1px solid var(--wv-borde);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .wv-buscador-pc {
+    display: block;
+  }
+}
+
+/* Banner: solo PC en pantallas grandes, solo móvil en celular */
+.wv-banner-principal .wv-img-solo-pc,
+.wv-banner-principal .wv-img-solo-movil {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .wv-banner-principal .wv-img-solo-pc {
+    display: block;
+  }
+}
+
+@media (max-width: 767px) {
+  .wv-banner-principal .wv-img-solo-movil {
+    display: block;
+  }
+}
