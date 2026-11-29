@@ -470,23 +470,48 @@ function renderizarCatalogo(datos, carrito, filtroBusqueda = '', categoriaActiva
     : '';
 
   // Fila 3: Barra de menú principal dinámica + Fila 6: Categorías pegajosa
-  const fuenteNombre = config.fuente_nombre
+ const fuenteNombre = config.fuente_nombre
     ? `'${escaparHtml(config.fuente_nombre)}', var(--wv-fuente-base)`
     : 'var(--wv-fuente-base)';
   const colorNombre = config.color_nombre || 'var(--wv-texto)';
+  const logoUrl = (config.logo_url || '').trim();
+  const nombreNegocio = (config.nombre_negocio || '').trim();
+
+  let marcaHtml = '';
+  if (logoUrl) {
+    marcaHtml = `
+      <img
+        class="wv-logo-img"
+        src="${escaparHtml(logoUrl)}"
+        alt=""
+        onerror="this.style.display='none'; if (this.nextElementSibling) this.nextElementSibling.style.display='block';"
+      />
+      <h2
+        class="wv-nombre-negocio"
+        style="display:none; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
+      >
+        ${escaparHtml(nombreNegocio)}
+      </h2>
+    `;
+  } else if (nombreNegocio) {
+    marcaHtml = `
+      <h2
+        class="wv-nombre-negocio"
+        style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
+      >
+        ${escaparHtml(nombreNegocio)}
+      </h2>
+    `;
+  }
+
+  const contadorCarritoHtml =
+    cantTotal > 0 ? `<span class="wv-carrito-badge">${cantTotal}</span>` : '';
 
   const cabeceraDinamicaHtml = `
     <div id="wv-sticky-header" class="wv-sticky-wrapper ${cantTotal > 0 ? 'has-cart' : ''}">
       <div class="wv-main-bar">
         <div class="wv-marca-grupo">
-          ${
-            config.logo_url
-              ? `<img class="wv-logo-img" src="${escaparHtml(config.logo_url)}" alt="${escaparHtml(config.nombre_negocio)}" />`
-              : ''
-          }
-          <h2 class="wv-nombre-negocio" style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};">
-            ${escaparHtml(config.nombre_negocio || 'Tienda')}
-          </h2>
+          ${marcaHtml}
         </div>
 
         <div class="wv-buscador-pc">
@@ -498,15 +523,9 @@ function renderizarCatalogo(datos, carrito, filtroBusqueda = '', categoriaActiva
           />
         </div>
 
-        <button type="button" class="wv-carrito-btn-pc" data-accion="abrir-carrito">
-          <span>🛒 Carrito</span>
-          <span class="wv-carrito-badge">${cantTotal}</span>
-          <span>${totalFmt}</span>
-        </button>
-
-        <button type="button" class="wv-resumen-movil-bar" data-accion="abrir-carrito">
-          <span>${cantTotal} producto(s) • Ver pedido</span>
-          <span>${totalFmt}</span>
+        <button type="button" class="wv-carrito-btn-siempre" data-accion="abrir-carrito" aria-label="Carrito">
+          <span>🛒</span>
+          ${contadorCarritoHtml}
         </button>
       </div>
 
