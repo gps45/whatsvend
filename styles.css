@@ -690,18 +690,20 @@ body {
 }
 
 .wv-img-solo-pc {
-  display: block;
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .wv-img-solo-pc {
+    display: block;
+  }
 }
 
 @media (max-width: 767px) {
   .wv-img-solo-movil {
     display: block;
   }
-  .wv-img-solo-pc {
-    display: none;
-  }
 }
-
 /* ----------------------------------------------------------------------------
  * BARRA FLOTANTE INFERIOR DEL CARRITO
  * ---------------------------------------------------------------------------- */
