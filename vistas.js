@@ -477,19 +477,26 @@ function renderizarCatalogo(datos, carrito, filtroBusqueda = '', categoriaActiva
   const logoUrl = (config.logo_url || '').trim();
   const nombreNegocio = (config.nombre_negocio || '').trim();
 
+
 const tieneNombre = nombreNegocio.length > 0;
-let marcaHtml = '';
+  let marcaHtml = '';
+
   if (logoUrl) {
     marcaHtml = `
       <img
         class="wv-logo-img"
         src="${escaparHtml(logoUrl)}"
-        alt="${escaparHtml(nombreNegocio)}"
+        alt="${escaparHtml(nombreNegocio || 'Logo')}"
         style="max-height:42px; width:auto; object-fit:contain; display:block;"
-        onerror="this.style.display='none';"
+        onerror="this.style.display='none'; var fallback = this.nextElementSibling; if (fallback) fallback.style.display='block';"
       />
+      ${
+        tieneNombre
+          ? `<h2 class="wv-nombre-negocio" style="display:none; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};">${escaparHtml(nombreNegocio)}</h2>`
+          : ''
+      }
     `;
-  } else if (nombreNegocio) {
+  } else if (tieneNombre) {
     marcaHtml = `
       <h2
         class="wv-nombre-negocio"
