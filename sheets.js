@@ -116,6 +116,7 @@ function convertirFilasConfigAObjeto(filasConfig) {
 
   return cfg;
 }
+  
 
 /**
  * Datos de respaldo para probar WhatsVend antes de conectar un Google Sheet real.
