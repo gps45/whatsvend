@@ -114,13 +114,19 @@ function convertirFilasConfigAObjeto(filasConfig) {
 
     const clave = String(claveRaw || '')
       .replace(/^\uFEFF/, '')
+      .replace(/[\r\n]+/g, ' ')
       .trim();
     if (!clave || clave.toLowerCase() === 'clave') return;
 
-    cfg[clave] =
+    const valorLimpio =
       valorRaw !== undefined
-        ? String(valorRaw).replace(/^\uFEFF/, '').trim()
+        ? String(valorRaw)
+            .replace(/^\uFEFF/, '')
+            .replace(/[\r\n]+/g, ' ')
+            .trim()
         : '';
+
+    cfg[clave] = valorLimpio;
   });
 
   return cfg;
