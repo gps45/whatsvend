@@ -443,6 +443,97 @@ function renderizarFooterWhatsVend(config) {
     </footer>
   `;
 }
+function renderizarMarcaCabecera(config = {}, tiendaInfo = null) {
+  const fuenteNombre = config.fuente_nombre
+    ? `'${escaparHtml(config.fuente_nombre)}', var(--wv-fuente-base)`
+    : 'var(--wv-fuente-base)';
+  const colorNombre = config.color_nombre || 'var(--wv-texto)';
+  const logoConfig = (config.logo_url || '').trim();
+  const logoRespaldo = (tiendaInfo?.logoUrl || '').trim();
+  const logoUrl = logoConfig || logoRespaldo;
+  const nombreNegocio = (
+    config.nombre_negocio ||
+    tiendaInfo?.nombreReferencia ||
+    ''
+  ).trim();
+  const tieneNombre = nombreNegocio.length > 0;
+
+  if (logoUrl) {
+    return `
+      <img
+        class="wv-logo-img"
+        src="${escaparHtml(logoUrl)}"
+        alt="${escaparHtml(nombreNegocio || 'Logo')}"
+        style="max-height:42px; width:auto; object-fit:contain; display:block;"
+        onerror="this.style.display='none'; var fallback = this.nextElementSibling; if (fallback) fallback.style.display='block';"
+      />
+      ${
+        tieneNombre
+          ? `<h2 class="wv-nombre-negocio" style="display:none; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};">${escaparHtml(nombreNegocio)}</h2>`
+          : ''
+      }
+    `;
+  }
+
+  if (tieneNombre) {
+    return `
+      <h2
+        class="wv-nombre-negocio"
+        style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
+      >
+        ${escaparHtml(nombreNegocio)}
+      </h2>
+    `;
+  }
+
+  return '';
+}
+
+function renderizarMarcaCabecera(config = {}, tiendaInfo = null) {
+  const fuenteNombre = config.fuente_nombre
+    ? `'${escaparHtml(config.fuente_nombre)}', var(--wv-fuente-base)`
+    : 'var(--wv-fuente-base)';
+  const colorNombre = config.color_nombre || 'var(--wv-texto)';
+  const logoConfig = (config.logo_url || '').trim();
+  const logoRespaldo = (tiendaInfo?.logoUrl || '').trim();
+  const logoUrl = logoConfig || logoRespaldo;
+  const nombreNegocio = (
+    config.nombre_negocio ||
+    tiendaInfo?.nombreReferencia ||
+    ''
+  ).trim();
+  const tieneNombre = nombreNegocio.length > 0;
+
+  if (logoUrl) {
+    return `
+      <img
+        class="wv-logo-img"
+        src="${escaparHtml(logoUrl)}"
+        alt="${escaparHtml(nombreNegocio || 'Logo')}"
+        style="max-height:42px; width:auto; object-fit:contain; display:block;"
+        onerror="this.style.display='none'; var fallback = this.nextElementSibling; if (fallback) fallback.style.display='block';"
+      />
+      ${
+        tieneNombre
+          ? `<h2 class="wv-nombre-negocio" style="display:none; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};">${escaparHtml(nombreNegocio)}</h2>`
+          : ''
+      }
+    `;
+  }
+
+  if (tieneNombre) {
+    return `
+      <h2
+        class="wv-nombre-negocio"
+        style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
+      >
+        ${escaparHtml(nombreNegocio)}
+      </h2>
+    `;
+  }
+
+  return '';
+}
 
 function renderizarCatalogo(datos, carrito, filtroBusqueda = '', categoriaActiva = '') {
   const { config, secciones, productos, extras, modulosExtra } = datos;
@@ -473,39 +564,16 @@ function renderizarCatalogo(datos, carrito, filtroBusqueda = '', categoriaActiva
  const fuenteNombre = config.fuente_nombre
     ? `'${escaparHtml(config.fuente_nombre)}', var(--wv-fuente-base)`
     : 'var(--wv-fuente-base)';
-  const colorNombre = config.color_nombre || 'var(--wv-texto)';
-  const logoUrl = (config.logo_url || '').trim();
-  const nombreNegocio = (config.nombre_negocio || '').trim();
+const slugActual =
+    typeof resolverSlugTiendaActual === 'function'
+      ? resolverSlugTiendaActual()
+      : '';
+  const tiendaActual =
+    typeof TIENDAS_WHATSAPPVEND !== 'undefined' && slugActual
+      ? TIENDAS_WHATSAPPVEND[slugActual] || null
+      : null;
 
-
-const tieneNombre = nombreNegocio.length > 0;
-  let marcaHtml = '';
-
-  if (logoUrl) {
-    marcaHtml = `
-      <img
-        class="wv-logo-img"
-        src="${escaparHtml(logoUrl)}"
-        alt="${escaparHtml(nombreNegocio || 'Logo')}"
-        style="max-height:42px; width:auto; object-fit:contain; display:block;"
-        onerror="this.style.display='none'; var fallback = this.nextElementSibling; if (fallback) fallback.style.display='block';"
-      />
-      ${
-        tieneNombre
-          ? `<h2 class="wv-nombre-negocio" style="display:none; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};">${escaparHtml(nombreNegocio)}</h2>`
-          : ''
-      }
-    `;
-  } else if (tieneNombre) {
-    marcaHtml = `
-      <h2
-        class="wv-nombre-negocio"
-        style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
-      >
-        ${escaparHtml(nombreNegocio)}
-      </h2>
-    `;
-  }
+  const marcaHtml = renderizarMarcaCabecera(config, tiendaActual);
   
 
   const contadorCarritoHtml =
