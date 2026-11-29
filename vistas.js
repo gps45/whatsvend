@@ -477,7 +477,7 @@ function renderizarCatalogo(datos, carrito, filtroBusqueda = '', categoriaActiva
   const logoUrl = (config.logo_url || '').trim();
   const nombreNegocio = (config.nombre_negocio || '').trim();
 
- const tieneNombre = nombreNegocio.length > 0;
+const tieneNombre = nombreNegocio.length > 0;
 let marcaHtml = '';
 
 if (logoUrl) {
@@ -485,22 +485,25 @@ if (logoUrl) {
     <img
       class="wv-logo-img"
       src="${escaparHtml(logoUrl)}"
-      alt=""
-      onerror="this.style.display='none'; if (${tieneNombre ? 'true' : 'false'} && this.nextElementSibling) { this.nextElementSibling.style.display='block'; }"
+      alt="${escaparHtml(nombreNegocio)}"
+      onerror="this.style.display='none'; var h2 = this.nextElementSibling; if (h2) { h2.style.display='block'; }"
     />
-    ${
-      tieneNombre
-        ? `<h2 class="wv-nombre-negocio" style="display:none; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};">${escaparHtml(nombreNegocio)}</h2>`
-        : ''
-    }
+    <h2
+      class="wv-nombre-negocio"
+      style="display:${tieneNombre ? 'none' : 'none'}; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
+    >${tieneNombre ? escaparHtml(nombreNegocio) : ''}</h2>
   `;
 } else if (tieneNombre) {
   marcaHtml = `
-    <h2 class="wv-nombre-negocio" style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};">
+    <h2
+      class="wv-nombre-negocio"
+      style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
+    >
       ${escaparHtml(nombreNegocio)}
     </h2>
   `;
 }
+  
 
   const contadorCarritoHtml =
     cantTotal > 0 ? `<span class="wv-carrito-badge">${cantTotal}</span>` : '';
