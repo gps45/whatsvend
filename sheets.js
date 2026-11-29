@@ -83,8 +83,8 @@ function parsearCSV(textoCsv) {
 async function leerPestanaCsv(sheetId, nombrePestana) {
   const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(
     sheetId
-  )}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(nombrePestana)}`;
-  const resp = await fetch(url);
+  )}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(nombrePestana)}&_=${Date.now()}`;
+  const resp = await fetch(url, { cache: 'no-store' });
   if (!resp.ok) {
     throw new Error(`No se pudo leer la pestaña ${nombrePestana} (HTTP ${resp.status})`);
   }
@@ -104,14 +104,23 @@ function convertirFilasConfigAObjeto(filasConfig) {
     if (!fila || typeof fila !== 'object') return;
     const valores = Object.values(fila);
     const claveRaw =
-      fila.clave !== undefined && fila.clave !== '' ? fila.clave : valores[0];
+      fila.clave !== undefined && String(fila.clave).trim() !== ''
+        ? fila.clave
+        : valores[0];
     const valorRaw =
-      fila.valor !== undefined && fila.valor !== '' ? fila.valor : valores[1];
+      fila.valor !== undefined && String(fila.valor).trim() !== ''
+        ? fila.valor
+        : valores[1];
 
-    const clave = String(claveRaw || '').trim();
+    const clave = String(claveRaw || '')
+      .replace(/^\uFEFF/, '')
+      .trim();
     if (!clave || clave.toLowerCase() === 'clave') return;
 
-    cfg[clave] = valorRaw !== undefined ? String(valorRaw).trim() : '';
+    cfg[clave] =
+      valorRaw !== undefined
+        ? String(valorRaw).replace(/^\uFEFF/, '').trim()
+        : '';
   });
 
   return cfg;
