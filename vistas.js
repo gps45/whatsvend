@@ -479,30 +479,26 @@ function renderizarCatalogo(datos, carrito, filtroBusqueda = '', categoriaActiva
 
 const tieneNombre = nombreNegocio.length > 0;
 let marcaHtml = '';
-
-if (logoUrl) {
-  marcaHtml = `
-    <img
-      class="wv-logo-img"
-      src="${escaparHtml(logoUrl)}"
-      alt="${escaparHtml(nombreNegocio)}"
-      onerror="this.style.display='none'; var h2 = this.nextElementSibling; if (h2) { h2.style.display='block'; }"
-    />
-    <h2
-      class="wv-nombre-negocio"
-      style="display:${tieneNombre ? 'none' : 'none'}; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
-    >${tieneNombre ? escaparHtml(nombreNegocio) : ''}</h2>
-  `;
-} else if (tieneNombre) {
-  marcaHtml = `
-    <h2
-      class="wv-nombre-negocio"
-      style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
-    >
-      ${escaparHtml(nombreNegocio)}
-    </h2>
-  `;
-}
+  if (logoUrl) {
+    marcaHtml = `
+      <img
+        class="wv-logo-img"
+        src="${escaparHtml(logoUrl)}"
+        alt="${escaparHtml(nombreNegocio)}"
+        style="max-height:42px; width:auto; object-fit:contain; display:block;"
+        onerror="this.style.display='none';"
+      />
+    `;
+  } else if (nombreNegocio) {
+    marcaHtml = `
+      <h2
+        class="wv-nombre-negocio"
+        style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
+      >
+        ${escaparHtml(nombreNegocio)}
+      </h2>
+    `;
+  }
   
 
   const contadorCarritoHtml =
