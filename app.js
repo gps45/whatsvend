@@ -67,6 +67,7 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
     }
   }
 
+  // Actualiza barra compacta, estado de paso por categorías y categoría activa al hacer scroll
   function actualizarEstadoScroll() {
     if (vistaActual !== 'catalogo') return;
     const sticky = document.getElementById('wv-sticky-header');
@@ -79,7 +80,18 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
       sticky.classList.remove('is-compact');
     }
 
-    if (y > 240) {
+    const catalogoMain = document.getElementById('wv-catalogo-main');
+    const alturaCabecera = sticky.getBoundingClientRect().height || 110;
+    let pasoCategorias = false;
+
+    if (catalogoMain) {
+      const topCatalogo = catalogoMain.getBoundingClientRect().top;
+      pasoCategorias = topCatalogo <= alturaCabecera + 10;
+    } else {
+      pasoCategorias = y > 240;
+    }
+
+    if (pasoCategorias) {
       sticky.classList.add('is-scrolled-past-hero');
     } else {
       sticky.classList.remove('is-scrolled-past-hero');
