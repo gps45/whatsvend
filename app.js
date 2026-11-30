@@ -362,9 +362,9 @@ const WV_UNA_HORA_MS = 60 * 60 * 1000;
   }
   
   function cerrarModal() {
-    modalBackdrop.classList.remove('is-open', 'is-ver-mas-backdrop');
+modalBackdrop.classList.remove('is-open', 'is-ver-mas-backdrop', 'is-sheet-whatsvend-backdrop');
     modalBackdrop.setAttribute('aria-hidden', 'true');
-    modalDialog.classList.remove('is-ver-mas');
+    modalDialog.classList.remove('is-ver-mas', 'is-sheet-whatsvend');
     modalDialog.style.transform = '';
     modalDialog.innerHTML = '';
     wvLimpiarHistorialAlCerrar();
@@ -1128,7 +1128,8 @@ const btnCompartirProd = document.getElementById('wv-btn-compartir-producto');
     modalBackdrop.classList.add('is-open');
     modalBackdrop.setAttribute('aria-hidden', 'false');
     wvRegistrarModalHistorial();
- 
+ modalDialog.classList.add('is-sheet-whatsvend');
+  modalBackdrop.classList.add('is-sheet-whatsvend-backdrop');
 
     modalDialog.innerHTML = `
       <button type="button" class="wv-modal-cerrar" id="wv-cerrar-wv-info" aria-label="Cerrar">&times;</button>
