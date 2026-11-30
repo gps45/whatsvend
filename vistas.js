@@ -426,7 +426,7 @@ function renderizarTarjetaProducto(prod, config, extrasProducto) {
 
 function renderizarCopyrightPortada(config) {
   if (!esSi(config.mostrar_footer_whatsvend, true)) return '';
-  const marca = WHATSAPP_CREADOR_CONFIG.marca || 'WhatsVend';
+  const marca = WHATSAPP_CREADOR_CONFIG.marcaPortada || 'WhatsVend';
 
   return `
     <div class="wv-portada-copy">© ${escaparHtml(marca)}</div>
@@ -435,8 +435,8 @@ function renderizarCopyrightPortada(config) {
 
 function renderizarFooterWhatsVend(config) {
   if (!esSi(config.mostrar_footer_whatsvend, true)) return '';
-  const autor = WHATSAPP_CREADOR_CONFIG.marca || 'Cristian R. Silva';
-  const tec = WHATSAPP_CREADOR_CONFIG.submarcaTecnologia || 'con Tecnología WhatsVend';
+  const subtitulo = WHATSAPP_CREADOR_CONFIG.subtituloTarjeta || 'TIENDA ONLINE DESARROLLADO POR';
+  const autor = WHATSAPP_CREADOR_CONFIG.autorTarjeta || 'CRISTIAN R. SILVA';
 
   return `
     <footer class="wv-footer-whatsvend-wrap">
@@ -444,9 +444,8 @@ function renderizarFooterWhatsVend(config) {
         <div class="wv-footer-bar-izq">
           <div class="wv-footer-logo-box">WV</div>
           <div>
-            <div class="wv-footer-sub">MENÚ DIGITAL DESARROLLADO POR</div>
+            <div class="wv-footer-sub">${escaparHtml(subtitulo)}</div>
             <div class="wv-footer-marca">${escaparHtml(autor)}</div>
-            <div class="wv-footer-tec">${escaparHtml(tec)}</div>
           </div>
         </div>
         <span style="font-size:1.3rem; font-weight:700; color:var(--wv-texto-suave);">&rsaquo;</span>
