@@ -230,7 +230,7 @@ function renderizarPortada(datos, carrito) {
     }
   });
 
-  html += renderizarFooterWhatsVend(config);
+html += renderizarCopyrightPortada(config);
   html += `</div>`;
   return html;
 }
@@ -422,6 +422,15 @@ function renderizarTarjetaProducto(prod, config, extrasProducto) {
       </article>
     `
   };
+}
+
+function renderizarCopyrightPortada(config) {
+  if (!esSi(config.mostrar_footer_whatsvend, true)) return '';
+  const marca = WHATSAPP_CREADOR_CONFIG.marca || 'WhatsVend';
+
+  return `
+    <div class="wv-portada-copy">© ${escaparHtml(marca)}</div>
+  `;
 }
 
 function renderizarFooterWhatsVend(config) {
