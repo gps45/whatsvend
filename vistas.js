@@ -443,51 +443,6 @@ function renderizarFooterWhatsVend(config) {
     </footer>
   `;
 }
-function renderizarMarcaCabecera(config = {}, tiendaInfo = null) {
-  const fuenteNombre = config.fuente_nombre
-    ? `'${escaparHtml(config.fuente_nombre)}', var(--wv-fuente-base)`
-    : 'var(--wv-fuente-base)';
-  const colorNombre = config.color_nombre || 'var(--wv-texto)';
-  const logoConfig = (config.logo_url || '').trim();
-  const logoRespaldo = (tiendaInfo?.logoUrl || '').trim();
-  const logoUrl = logoConfig || logoRespaldo;
-  const nombreNegocio = (
-    config.nombre_negocio ||
-    tiendaInfo?.nombreReferencia ||
-    ''
-  ).trim();
-  const tieneNombre = nombreNegocio.length > 0;
-
-  if (logoUrl) {
-    return `
-      <img
-        class="wv-logo-img"
-        src="${escaparHtml(logoUrl)}"
-        alt="${escaparHtml(nombreNegocio || 'Logo')}"
-        style="max-height:42px; width:auto; object-fit:contain; display:block;"
-        onerror="this.style.display='none'; var fallback = this.nextElementSibling; if (fallback) fallback.style.display='block';"
-      />
-      ${
-        tieneNombre
-          ? `<h2 class="wv-nombre-negocio" style="display:none; font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};">${escaparHtml(nombreNegocio)}</h2>`
-          : ''
-      }
-    `;
-  }
-
-  if (tieneNombre) {
-    return `
-      <h2
-        class="wv-nombre-negocio"
-        style="font-family:${fuenteNombre}; color:${escaparHtml(colorNombre)};"
-      >
-        ${escaparHtml(nombreNegocio)}
-      </h2>
-    `;
-  }
-
-  return '';
-}
 
 function renderizarMarcaCabecera(config = {}, tiendaInfo = null) {
   const fuenteNombre = config.fuente_nombre
@@ -575,9 +530,24 @@ const slugActual =
 
   const marcaHtml = renderizarMarcaCabecera(config, tiendaActual);
   
-
+// Contador y barra verde de resumen para el carrito en cabecera y barra flotante
   const contadorCarritoHtml =
-    cantTotal > 0 ? `<span class="wv-carrito-badge">${cantTotal}</span>` : '';
+    cantTotal > 0
+      ? `<span class="wv-carrito-badge wv-carrito-animado">${cantTotal}</span>`
+      : '';
+
+  const resumenBarraVerdeHtml =
+    cantTotal > 0
+      ? `
+      <button type="button" class="wv-barra-carrito-cabecera wv-barra-brillo" data-accion="abrir-carrito" aria-label="Ver pedido">
+        <span class="wv-barra-verde-izq">
+          <span class="wv-barra-verde-num wv-carrito-animado">${cantTotal}</span>
+          <span>${cantTotal} producto(s) • Ver pedido</span>
+        </span>
+        <span class="wv-barra-verde-total">${totalFmt}</span>
+      </button>
+    `
+      : '';
 
   const cabeceraDinamicaHtml = `
     <div id="wv-sticky-header" class="wv-sticky-wrapper ${cantTotal > 0 ? 'has-cart' : ''}">
@@ -595,10 +565,12 @@ const slugActual =
           />
         </div>
 
-        <button type="button" class="wv-carrito-btn-siempre" data-accion="abrir-carrito" aria-label="Carrito">
+        <button type="button" class="wv-carrito-btn-siempre ${cantTotal > 0 ? 'has-items' : ''}" data-accion="abrir-carrito" aria-label="Carrito">
           <span>🛒</span>
           ${contadorCarritoHtml}
         </button>
+
+        ${resumenBarraVerdeHtml}
       </div>
 
       <nav class="wv-categorias-bar" aria-label="Categorías">
@@ -637,7 +609,7 @@ const slugActual =
       </nav>
     </div>
   `;
-
+ 
   // Fila 4: Banner principal PC / Móvil
 const bannerActivo = esSi(config.banner_inicio_activo, false);
   const enlaceBannerPc = (config.banner_inicio_pc || '').trim();
@@ -785,12 +757,16 @@ const bannerActivo = esSi(config.banner_inicio_activo, false);
 
   cuerpoHtml += `</main>`;
 
+// Barra flotante inferior del carrito (se mostrará en PC por CSS cuando haya productos)
   const barraFlotanteHtml =
     cantTotal > 0
       ? `
-      <button type="button" class="wv-barra-carrito-flotante" data-accion="abrir-carrito">
-        <span>${cantTotal} producto(s) • Ver pedido</span>
-        <span>${totalFmt}</span>
+      <button type="button" class="wv-barra-carrito-flotante wv-barra-brillo" data-accion="abrir-carrito">
+        <span class="wv-barra-verde-izq">
+          <span class="wv-barra-verde-num wv-carrito-animado">${cantTotal}</span>
+          <span>${cantTotal} producto(s) • Ver pedido</span>
+        </span>
+        <span class="wv-barra-verde-total">${totalFmt}</span>
       </button>
     `
       : '';
