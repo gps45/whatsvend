@@ -97,7 +97,7 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
       sticky.classList.remove('is-scrolled-past-hero');
     }
 
-    // Resalta la categoría visible en pantalla
+   // Resalta la categoría visible y desplaza la barra horizontal para mostrarla
     const bloques = document.querySelectorAll('.wv-seccion-bloque');
     bloques.forEach((bloq) => {
       const rect = bloq.getBoundingClientRect();
@@ -106,15 +106,23 @@ let vistaActual = tienePortadaActiva ? 'portada' : 'catalogo';
         if (idSec && idSec !== categoriaActiva) {
           categoriaActiva = idSec;
           document.querySelectorAll('.wv-cat-pill').forEach((pill) => {
-            pill.classList.toggle(
-              'is-active',
-              pill.getAttribute('data-ir-seccion') === idSec
-            );
+            const esActiva = pill.getAttribute('data-ir-seccion') === idSec;
+            pill.classList.toggle('is-active', esActiva);
+            if (esActiva) {
+              const barra = pill.closest('.wv-categorias-inner');
+              if (barra) {
+                const destinoScroll =
+                  pill.offsetLeft - barra.clientWidth / 2 + pill.clientWidth / 2;
+                barra.scrollTo({
+                  left: Math.max(0, destinoScroll),
+                  behavior: 'smooth'
+                });
+              }
+            }
           });
         }
       }
     });
-  }
 
   window.addEventListener('scroll', actualizarEstadoScroll, { passive: true });
 
