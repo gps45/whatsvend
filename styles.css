@@ -251,8 +251,10 @@ body {
   background: #ffffff;
 }
 
-.wv-carrito-btn-pc {
-  display: none;
+/* Botones de carrito en barra principal y resumen verde en celular */
+.wv-carrito-btn-pc,
+.wv-carrito-btn-siempre {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
   background: var(--wv-superficie);
@@ -262,7 +264,15 @@ body {
   font-family: inherit;
   font-weight: 700;
   font-size: 0.88rem;
+  color: var(--wv-texto);
   cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.wv-carrito-btn-siempre.has-items {
+  border-color: var(--wv-primario);
+  background: #f0fdf4;
 }
 
 .wv-carrito-badge {
@@ -271,11 +281,14 @@ body {
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
 }
 
-/* Resumen de carrito en la barra principal para MÓVIL cuando hay productos y se baja */
-.wv-resumen-movil-bar {
+.wv-barra-carrito-cabecera {
   display: none;
+  position: relative;
+  overflow: hidden;
   width: 100%;
   align-items: center;
   justify-content: space-between;
@@ -291,12 +304,94 @@ body {
   cursor: pointer;
 }
 
+.wv-barra-verde-izq {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wv-barra-verde-num {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.wv-barra-verde-total {
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* Efecto de pulso en el contador y destello suave ocasional en la barra con pedido */
+@keyframes wv-pulso-carrito {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.14);
+  }
+}
+
+.wv-carrito-animado {
+  display: inline-block;
+  animation: wv-pulso-carrito 2.2s ease-in-out infinite;
+}
+
+@keyframes wv-destello-barra {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%, 100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.wv-barra-brillo::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  pointer-events: none;
+  animation: wv-destello-barra 4s ease-in-out infinite;
+}
+
 @media (max-width: 767px) {
-  .wv-sticky-wrapper.is-scrolled-past-hero.has-cart .wv-marca-grupo {
+  .wv-buscador-pc,
+  .wv-carrito-btn-pc {
     display: none;
   }
-  .wv-sticky-wrapper.is-scrolled-past-hero.has-cart .wv-resumen-movil-bar {
+
+  .wv-sticky-wrapper.is-scrolled-past-hero.has-cart .wv-marca-grupo,
+  .wv-sticky-wrapper.is-scrolled-past-hero.has-cart .wv-carrito-btn-siempre {
+    display: none;
+  }
+
+  .wv-sticky-wrapper.is-scrolled-past-hero.has-cart .wv-barra-carrito-cabecera {
     display: flex;
+  }
+}
+
+@media (min-width: 768px) {
+  .wv-buscador-pc {
+    display: block;
+  }
+  .wv-carrito-btn-siempre {
+    display: none;
+  }
+  .wv-barra-carrito-cabecera {
+    display: none !important;
   }
 }
 
