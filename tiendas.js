@@ -8,7 +8,7 @@
  * ============================================================================
  */
 
-const WHATSAPP_CREADOR_CONFIG = {
+
 const WHATSAPP_CREADOR_CONFIG = {
   marcaPortada: 'WhatsVend',
   autorTarjeta: 'CRISTIAN R. SILVA',
