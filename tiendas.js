@@ -9,8 +9,9 @@
  */
 
 const WHATSAPP_CREADOR_CONFIG = {
-  marca: 'WhatsVend',
-  etiquetaSuperior: 'MENÚ DIGITAL CREADO POR WHATSAPPVEND',
+  marca: 'Cristian R. Silva',
+  submarcaTecnologia: 'con Tecnología WhatsVend',
+  etiquetaSuperior: 'CRISTIAN R. SILVA • CON TECNOLOGÍA WHATSAPPVEND',
   titulo: 'Tu negocio también puede vender así',
   descripcion:
     'Creamos catálogos y menús digitales rápidos, editables desde Google Sheets y listos para recibir pedidos organizados por WhatsApp.',
@@ -19,11 +20,10 @@ const WHATSAPP_CREADOR_CONFIG = {
     '✓ Pedidos por WhatsApp',
     '✓ Diseño adaptable'
   ],
-  // Cambia este número por tu WhatsApp real de ventas (sin + ni espacios)
-  whatsappNumero: '593999999999',
+  whatsappNumero: '593939665618',
   textoBotonWhatsapp: 'WhatsApp',
   mensajePredeterminado:
-    'Hola WhatsVend, vi una tienda creada con su plataforma y quiero información para contratar el servicio para mi negocio.'
+    'Hola Cristian R. Silva, vi una tienda creada con Tecnología WhatsVend y quiero información para contratar el servicio para mi negocio.'
 };
 
 /**
