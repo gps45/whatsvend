@@ -987,6 +987,15 @@ body {
   padding: 0 16px;
 }
 
+.wv-portada-copy {
+  margin-top: 28px;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--wv-texto-suave);
+}
+
 .wv-footer-bar-btn {
   width: 100%;
   background: #ffffff;
