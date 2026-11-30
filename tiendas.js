@@ -41,7 +41,7 @@ const TIENDAS_WHATSAPPVEND = {
     // Si usas un Apps Script publicado como Web App (doGet) que devuelve JSON
     // con las pestañas { Config, Portada, Secciones, Productos, Extras, ModulosExtra },
     // pon aquí la URL `/exec`. Si queda vacío, se intentará leer CSV público.
-    logoUrl: 'https://pub-9275df094c63464c97430cc76cd36126.r2.dev/foodwars/foodwars-logo.png',
+    logoUrl: 'https://pub-9275df094c63464c97430cc76cd36126.r2.dev/foodwars/foodwars-ogo.png',
     appsScriptUrl: ''
   },
 
