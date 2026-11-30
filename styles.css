@@ -802,6 +802,7 @@ body {
 /* ----------------------------------------------------------------------------
  * BARRA FLOTANTE INFERIOR DEL CARRITO
  * ---------------------------------------------------------------------------- */
+/* Barra flotante inferior del carrito: oculta en celular y visible en PC cuando hay productos */
 .wv-barra-carrito-flotante {
   position: fixed;
   bottom: 14px;
@@ -814,7 +815,7 @@ body {
   border: none;
   border-radius: 16px;
   padding: 13px 18px;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: space-between;
   font-family: inherit;
@@ -823,6 +824,13 @@ body {
   box-shadow: 0 12px 28px rgba(22, 163, 74, 0.35);
   z-index: 45;
   cursor: pointer;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .wv-barra-carrito-flotante {
+    display: flex;
+  }
 }
 
 /* ----------------------------------------------------------------------------
