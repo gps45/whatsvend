@@ -9,12 +9,14 @@
  */
 
 const WHATSAPP_CREADOR_CONFIG = {
-  marca: 'Cristian R. Silva',
-  submarcaTecnologia: 'con Tecnología WhatsVend',
-  etiquetaSuperior: 'CRISTIAN R. SILVA • CON TECNOLOGÍA WHATSAPPVEND',
+const WHATSAPP_CREADOR_CONFIG = {
+  marcaPortada: 'WhatsVend',
+  autorTarjeta: 'CRISTIAN R. SILVA',
+  subtituloTarjeta: 'TIENDA ONLINE DESARROLLADO POR',
+  etiquetaSuperior: 'TIENDA ONLINE CREADA POR CRISTIAN R. SILVA CON TECNOLOGÍA WHATSVEND',
   titulo: 'Tu negocio también puede vender así',
   descripcion:
-    'Creamos catálogos y menús digitales rápidos, editables desde Google Sheets y listos para recibir pedidos organizados por WhatsApp.',
+    'Creamos catálogos y menús digitales rápidos y listos para recibir pedidos organizados por WhatsApp.',
   beneficios: [
     '✓ Carrito inteligente',
     '✓ Pedidos por WhatsApp',
@@ -23,7 +25,7 @@ const WHATSAPP_CREADOR_CONFIG = {
   whatsappNumero: '593939665618',
   textoBotonWhatsapp: 'WhatsApp',
   mensajePredeterminado:
-    'Hola Cristian R. Silva, vi una tienda creada con Tecnología WhatsVend y quiero información para contratar el servicio para mi negocio.'
+    'Hola Cristian R. Silva, quiero información para crear mi tienda online con Tecnología WhatsVend.'
 };
 
 /**
