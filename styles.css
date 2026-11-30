@@ -871,17 +871,33 @@ body {
 }
 
 /* En celular: el modal ocupa toda la pantalla */
+
+@keyframes wv-subir-sheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 767px) {
-  .wv-modal-backdrop:has(.wv-confirm-carrito-box) {
+  .wv-modal-backdrop:has(.wv-confirm-carrito-box),
+  .wv-modal-backdrop.is-sheet-whatsvend-backdrop {
     padding: 16px;
     background: rgba(0, 0, 0, 0.58);
   }
 
-  .wv-modal-backdrop:not(:has(.wv-confirm-carrito-box)) {
+  .wv-modal-backdrop.is-sheet-whatsvend-backdrop {
+    align-items: flex-end;
     padding: 0;
   }
 
-  .wv-modal-dialog:not(:has(.wv-confirm-carrito-box)) {
+  .wv-modal-backdrop:not(:has(.wv-confirm-carrito-box)):not(.is-sheet-whatsvend-backdrop) {
+    padding: 0;
+  }
+
+  .wv-modal-dialog:not(:has(.wv-confirm-carrito-box)):not(.is-sheet-whatsvend) {
     width: 100vw;
     max-width: 100vw;
     height: 100dvh;
@@ -897,15 +913,15 @@ body {
     max-height: 85dvh;
     border-radius: 18px;
   }
-}
 
-  .wv-modal-dialog {
-    width: 100vw;
-    max-width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-    transition: transform 0.2s ease;
+  .wv-modal-dialog.is-sheet-whatsvend {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 82dvh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: 28px;
+    animation: wv-subir-sheet 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -1044,6 +1060,13 @@ body {
   font-size: 1.05rem;
   font-weight: 800;
   color: var(--wv-texto);
+}
+
+.wv-footer-tec {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--wv-texto-suave);
+  margin-top: 1px;
 }
 
 .wv-whatsvend-pills {
